@@ -11247,10 +11247,10 @@ class DreameVacuumDeviceInfo:
                 self.version = int(firmware_version[1])
 
     def __repr__(self):
-        return "%s v%s (%s) @ %s - token: %s" % (
+        return "%s v%s (%s) @ %s" % (
             self.model,
             self.version,
-            self.mac,
+            self.mac_address,
             self.network_interface["localIp"] if self.network_interface else "",
         )
 
