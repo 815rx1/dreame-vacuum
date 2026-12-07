@@ -17,7 +17,8 @@
       "2fa_send_failed": "Failed to send verification code. Please try again.",
       "2fa_limit_reached": "Daily limit for sending verification codes has been reached. Please try again tomorrow.",
       "2fa_cooldown_active": "Too many consecutive requests. Please wait a few minutes before trying again.",
-      "invalid_key": "Invalid key."
+      "invalid_key": "Invalid key.",
+      "invalid_cloud_host": "Invalid host. Enter only a host name or IP address, without http://, port or path."
     },
     "step": {
       "user": {
@@ -58,7 +59,11 @@
         "data": {
           "username": "Username",
           "password": "Password",
-          "country": "Server country"
+          "country": "Server country",
+          "cloud_host": "Self-hosted cloud server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Only for a self-hosted replacement of the vendor cloud in your own network. Host name or IP address without scheme or port. Use dummy credentials with it, not your real account. Leave empty to use the official cloud."
         },
         "description": "Enter the credentials you use to log in to the Dreamehome app."
       },
@@ -66,7 +71,11 @@
         "data": {
           "username": "Username",
           "password": "Password",
-          "country": "Server country"
+          "country": "Server country",
+          "cloud_host": "Self-hosted cloud server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Only for a self-hosted replacement of the vendor cloud in your own network. Host name or IP address without scheme or port. Use dummy credentials with it, not your real account. Leave empty to use the official cloud."
         },
         "description": "Enter the credentials you use to log in to the MOVAhome app."
       },
@@ -74,7 +83,11 @@
         "data": {
           "username": "Username",
           "password": "Password",
-          "country": "Server country"
+          "country": "Server country",
+          "cloud_host": "Self-hosted cloud server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Only for a self-hosted replacement of the vendor cloud in your own network. Host name or IP address without scheme or port. Use dummy credentials with it, not your real account. Leave empty to use the official cloud."
         },
         "description": "Enter the credentials you use to log in to the TROUVER app."
       },
@@ -119,13 +132,18 @@
           "square": "Square map",
           "configuration_type": "Configuration type",
           "prefer_cloud": "Prefer cloud connection",
-          "dvc_key": "Dreame Vacuum Card Key"
+          "dvc_key": "Dreame Vacuum Card Key",
+          "cloud_host": "Self-hosted cloud server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Only for a self-hosted replacement of the vendor cloud in your own network. Host name or IP address without scheme or port. Use dummy credentials with it, not your real account. Leave empty to use the official cloud."
         }
       }
     },
     "error": {
       "cloud_credentials_incomplete": "Cloud credentials incomplete, please fill in username, password and country",
-      "invalid_key": "Invalid key."
+      "invalid_key": "Invalid key.",
+      "invalid_cloud_host": "Invalid host. Enter only a host name or IP address, without http://, port or path."
     }
   },
   "selector": {

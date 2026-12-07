@@ -17,7 +17,8 @@
       "2fa_send_failed": "Senden des Bestätigungscodes fehlgeschlagen. Bitte versuche es erneut.",
       "2fa_limit_reached": "Das tägliche Limit für den Versand von Bestätigungscodes wurde erreicht. Bitte versuchen Sie es morgen erneut.",
       "2fa_cooldown_active": "Zu viele aufeinanderfolgende Anfragen. Bitte warten Sie einige Minuten, bevor Sie es erneut versuchen.",
-      "invalid_key": "Ungültiger Schlüssel."
+      "invalid_key": "Ungültiger Schlüssel.",
+      "invalid_cloud_host": "Ungültiger Host. Nur Hostname oder IP-Adresse eingeben, ohne http://, Port oder Pfad."
     },
     "step": {
       "user": {
@@ -58,7 +59,11 @@
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
-          "country": "Cloudserver"
+          "country": "Cloudserver",
+          "cloud_host": "Eigener Cloud-Server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Nur für einen selbst betriebenen Ersatz der Hersteller-Cloud im eigenen Netz. Hostname oder IP-Adresse ohne http:// und ohne Port. Dann Fantasie-Zugangsdaten verwenden, nicht das echte Konto. Leer lassen für die offizielle Cloud."
         },
         "description": "Gib die Zugangsdaten ein, mit denen du dich in der Dreamehome-App anmeldest."
       },
@@ -66,7 +71,11 @@
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
-          "country": "Cloudserver"
+          "country": "Cloudserver",
+          "cloud_host": "Eigener Cloud-Server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Nur für einen selbst betriebenen Ersatz der Hersteller-Cloud im eigenen Netz. Hostname oder IP-Adresse ohne http:// und ohne Port. Dann Fantasie-Zugangsdaten verwenden, nicht das echte Konto. Leer lassen für die offizielle Cloud."
         },
         "description": "Gib die Zugangsdaten ein, mit denen du dich in der MOVAhome-App anmeldest."
       },
@@ -74,7 +83,11 @@
         "data": {
           "username": "Benutzername",
           "password": "Passwort",
-          "country": "Cloudserver"
+          "country": "Cloudserver",
+          "cloud_host": "Eigener Cloud-Server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Nur für einen selbst betriebenen Ersatz der Hersteller-Cloud im eigenen Netz. Hostname oder IP-Adresse ohne http:// und ohne Port. Dann Fantasie-Zugangsdaten verwenden, nicht das echte Konto. Leer lassen für die offizielle Cloud."
         },
         "description": "Gib die Zugangsdaten ein, mit denen du dich in der TROUVER-App anmeldest."
       },
@@ -119,13 +132,18 @@
           "square": "Quadratische Karte",
           "configuration_type": "Konfigurationstyp",
           "prefer_cloud": "Cloudverbindung bevorzugen",
-          "dvc_key": "Dreame Vacuum Card Schlüssel"
+          "dvc_key": "Dreame Vacuum Card Schlüssel",
+          "cloud_host": "Eigener Cloud-Server (optional)"
+        },
+        "data_description": {
+          "cloud_host": "Nur für einen selbst betriebenen Ersatz der Hersteller-Cloud im eigenen Netz. Hostname oder IP-Adresse ohne http:// und ohne Port. Dann Fantasie-Zugangsdaten verwenden, nicht das echte Konto. Leer lassen für die offizielle Cloud."
         }
       }
     },
     "error": {
       "cloud_credentials_incomplete": "Anmeldedaten unvollständig, bitte Benutzername, Passwort und das Land eingeben",
-      "invalid_key": "Ungültiger Schlüssel."
+      "invalid_key": "Ungültiger Schlüssel.",
+      "invalid_cloud_host": "Ungültiger Host. Nur Hostname oder IP-Adresse eingeben, ohne http://, Port oder Pfad."
     }
   },
   "selector": {

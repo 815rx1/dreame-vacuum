@@ -38,6 +38,7 @@ import re
 
 from .exceptions import DeviceException
 from .types import RestartableTimer
+from .cloud_server import normalize_cloud_host, route as cloud_server_route
 
 DREAME_STRINGS: Final = (
     "H4sIAAAAAAAC/41U23LiOBD9FSpVQ81uLcYy4eJN8UDCMDCzCRtuAbamKCEJW4ksOZaAwNevWjYJzFN4MH36pu6jbv135XFlPJoxnDDPMBJf/XWFakGjaf9HnYNY3H3ZJOOfafPL5NWqus5xNU5wZmKVsGrgIS8sfeX/xkqymxIfjkuo5V176KY0Jliwas3z/T9s5C3WnJSW/R9i8YTEPOjtSX/xNnzpPc6TUfDYTztT1FvOZDwcdqO2DfDdzwraYLPVVkiwNiybcmrlNZe0qxLMpQVpplKWmYMVbTcDsJdTrPVeZRRSVfP+Knhr4qpyX6NeGIRiQpjWqxPM2CZjOn7H7C3lVrHiuTHiCgTDJJZm5QopUm81yyr28LwEQFBhjt4bKCwUGwyRbMcJs4Lg2swCsMuNyg3Dyd0gB8qQQkpxhhNd+DscQXSiKBOuOmLb1R8l2dMqRCXAIJP0TiUJPlW04QJC4U9a14JCiDWHFGBsj1AZEBox03WFdvOq9W/4jFqLpkBDJ2ISCgSdyvgRm3PaKo42oqSFplKch9NUcOIcq8/aeaer4nS1l0JhOs1Erhhqjeil1g1xona4AiPs5V3fW3w2qcgLvOvPTKpLZjK13dlezvJNctVFSv9zw18FpivrjNOIVWEEqo5WDjz28rv49m3yrI/bP+eD+lH29QB65dGbSF73y19N9bSc9qCne+oHz4fR63G7QY+3448LSJi7DrJr49WHNhPkA6QamJdsD9fII3clPGF2PJMU1t4P/IZfczuHrFSv13LRquo1mE/1EhuTVm2DgQemriXC9oj80ldqxb+5gmbXT2GwmIUx6Xcas2f6z9p/UJMeuaYv8e1jrddfRG1YyhuC5Q7rPtaxg3u2jsQ72nHN7QQO6EkTZbByMC7t02qXNbF738ZClFOBzUZlSbvz0B0NB92yc7TLrbbSlIFxmHPIU3aq7OBkgWX0W/KLF+DTJ1xEQUba/7Gj86UgIifiYX7r33+fNai/R5PjqH//PWzgvSOiYDG8ILFQNi6U9dOTiNw3Vu4dOK2S3eXILaGx3eiNHV4miaJcRmdOlyrJSLGb8A6ml+ZNgDBtXrN6iBsIoTVDtEX8ALFGfd0KEQlwYNWNJl6vW6TO/GbI/JAFpIVbtVoIc5e8GnP163+JjsKlZAYAAA=="
@@ -182,7 +183,8 @@ class DreameVacuumDreameHomeCloudProtocol:
                         ).verify_certificate()
                         return chain[0].public_key()
                     except Exception:
-                        pass
+                        if self._strict:
+                            raise
                 cls = type(self)
                 with cls._store_lock:
                     if cls._store is None:
@@ -221,11 +223,12 @@ class DreameVacuumDreameHomeCloudProtocol:
             except Exception as ex:
                 raise ConnectionError(f"server signature verify failed: {ex}") from ex
 
-        def __init__(self, host, port, server_name, timeout, strings, private_ca=False):
+        def __init__(self, host, port, server_name, timeout, strings, private_ca=False, strict=False):
             self._host = host
             self._port = port
             self._sni = server_name
             self._private_ca = private_ca
+            self._strict = strict
             self._timeout = timeout
             self._strings = strings
             self._sock = None
@@ -691,9 +694,7 @@ class DreameVacuumDreameHomeCloudProtocol:
     class DreameClient(Client):
         def _create_socket_connection(self):
             timeout = getattr(self, "_connect_timeout", 15) or 15
-            return DreameVacuumDreameHomeCloudProtocol.DreameTLSSocket(
-                self._host, int(self._port), self._host, timeout, self._userdata._strings, private_ca=True
-            ).connect()
+            return self._userdata._tls_socket(self._host, int(self._port), timeout, private_ca=True).connect()
 
         def _packet_queue(self, command, packet, *args, **kwargs):
             if command == 0x10:
@@ -712,10 +713,12 @@ class DreameVacuumDreameHomeCloudProtocol:
         country: str = "cn",
         auth_key: str = None,
         did: str = None,
+        cloud_host: str = None,
     ) -> None:
         self._username = username
         self._password = password
         self._account_type = account_type
+        self._cloud_host = normalize_cloud_host(cloud_host)
         self._country = country
         self._did = did
         self._conns = {}
@@ -760,6 +763,18 @@ class DreameVacuumDreameHomeCloudProtocol:
         self.verification_url = None
         self.captcha_img = None
 
+    def _tls_socket(self, host, port, timeout, private_ca=False):
+        """Create a TLS socket for host:port, redirected to the custom cloud server if one is configured.
+
+        Without a custom cloud server the arguments are exactly the upstream ones.
+        """
+        address, redirected = cloud_server_route(
+            host, self._cloud_host, self._strings[0] if self._strings else None
+        )
+        if redirected:
+            return self.DreameTLSSocket(address, port, host, timeout, self._strings, private_ca=True, strict=True)
+        return self.DreameTLSSocket(host, port, host, timeout, self._strings, private_ca=private_ca)
+
     def _http(self, method, url, headers, body, timeout):
         s = self._strings
         u = urlsplit(url)
@@ -778,7 +793,7 @@ class DreameVacuumDreameHomeCloudProtocol:
                     sock = None
                 fresh = sock is None
                 if fresh:
-                    sock = self.DreameTLSSocket(host, port, host, timeout, s).connect()
+                    sock = self._tls_socket(host, port, timeout).connect()
                     sock.keep_alive = 8
                     sock.last_used = time.monotonic()
                     self._conns[key] = sock
@@ -2695,6 +2710,7 @@ class DreameVacuumProtocol:
         account_type: str = "mi",
         device_id: str = None,
         auth_key: str = None,
+        cloud_host: str = None,
     ) -> None:
         self.prefer_cloud = prefer_cloud
         self._connected = False
@@ -2712,7 +2728,7 @@ class DreameVacuumProtocol:
                 self.cloud = DreameVacuumMiHomeCloudProtocol(username, password, country, auth_key, device_id)
             else:
                 self.cloud = DreameVacuumDreameHomeCloudProtocol(
-                    username, password, account_type, country, auth_key, device_id
+                    username, password, account_type, country, auth_key, device_id, cloud_host
                 )
         else:
             self.prefer_cloud = False

@@ -1,0 +1,6 @@
+pytest-homeassistant-custom-component
+numpy
+pycryptodome
+python-miio
+mini-racer
+paho-mqtt
