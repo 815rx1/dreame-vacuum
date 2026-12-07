@@ -5,3 +5,10 @@
 /env
 *.zip
 .idea
+__pycache__/
+*.pyc
+.pytest_cache/
+# never commit local server material
+*.pem
+*.key
+dreame_local.json

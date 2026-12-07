@@ -9,13 +9,84 @@
 
 Complete app replacement with **Home Assistant** for **Dreame** robot vacuums.
 
-[![Version](https://img.shields.io/github/manifest-json/v/Tasshack/dreame-vacuum?filename=custom_components%2Fdreame_vacuum%2Fmanifest.json&color=18bcf2&label=Version&style=for-the-badge)](https://github.com/Tasshack/dreame-vacuum/releases)
-![Downloads](https://img.shields.io/github/downloads/Tasshack/dreame-vacuum/total?label=Downloads&style=for-the-badge&color=18bcf2)
-[![HACS](https://img.shields.io/badge/HACS-Default-orange.svg?logo=HomeAssistantCommunityStore&color=18bcf2&logoColor=white&style=for-the-badge)](https://github.com/hacs/integration)
+[![Version](https://img.shields.io/github/manifest-json/v/815rx1/dreame-vacuum/mova?filename=custom_components%2Fdreame_vacuum%2Fmanifest.json&color=18bcf2&label=Version&style=for-the-badge)](https://github.com/815rx1/dreame-vacuum/releases)
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?logo=HomeAssistantCommunityStore&color=18bcf2&logoColor=white&style=for-the-badge)](https://github.com/hacs/integration)
 [![Community Forum](https://img.shields.io/static/v1.svg?label=Community&message=Forum&color=18bcf2&logo=HomeAssistant&logoColor=white&style=for-the-badge)](https://community.home-assistant.io/t/custom-component-dreame-vacuum/473026)
 
 </div>
 </center>
+
+<hr>
+
+## About this fork
+
+This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum). It is not affiliated with
+Tasshack, Dreame, MOVA or Trouver. It follows the upstream releases and adds a few things on top, mainly for running
+a robot against a **self-hosted replacement of the vendor cloud** in the local network.
+
+| | |
+|---|---|
+| Base | upstream `v2.0.3` |
+| Fork version | `v2.0.3-mova.1` (scheme `v<upstream>-mova.<n>`) |
+| Tested with | MOVA Z60 Ultra Roller Complete (`mova.vacuum.r9540h`) |
+| Changes | [CHANGELOG_FORK.md](CHANGELOG_FORK.md) |
+
+### What is different from upstream
+
+- **Self-hosted cloud server** (optional, Dreame / MOVA / Trouver accounts): connections that would go to the vendor
+  cloud are sent to a host of your choice. Without the option the integration behaves exactly like upstream.
+- **Station activity sensor**: what the base station is doing right now (washing, adding water, draining, emptying,
+  drying, ...). The vacuum entity keeps reporting `cleaning` during a mid-task mop wash, as upstream does.
+- **Raw error codes** as attributes of the error sensor (`raw_error`, `raw_faults`).
+
+### Installation
+
+HACS: *HACS → Integrations → ⋮ → Custom repositories*, add `https://github.com/815rx1/dreame-vacuum` as
+*Integration*, then download **Dreame Vacuum (self-hosted cloud fork)** and restart Home Assistant.
+
+Switching from upstream: remove the upstream repository in HACS (keep the integration and its configuration), add
+this repository, download it and restart. The integration domain (`dreame_vacuum`) and all unique IDs are unchanged,
+so the existing config entries, entities and dashboards keep working.
+
+Manual: download `dreame_vacuum.zip` from the [latest release](https://github.com/815rx1/dreame-vacuum/releases),
+create `<config>/custom_components/dreame_vacuum/` (remove an older copy first) and unpack the zip into it. The zip
+holds the integration files at its root. Or use the `install` script.
+
+### Self-hosted cloud server
+
+Set **Self-hosted cloud server** in the login step or later under *Settings → Devices & services → Dreame Vacuum →
+Configure*. Enter only a host name or an IP address (no `https://`, no port). Leave it empty to use the official cloud.
+
+When it is set:
+- Every connection to the vendor cloud domain of the account (e.g. `*.mova-tech.com` for MOVA) is opened to that host
+  instead, on the same port (HTTPS API `13267`, MQTT port from the device's `bindDomain`). File URLs returned by the
+  server must point to the same host name or IP address that is configured here, or to the vendor cloud domain.
+- The original host names are kept for TLS SNI, the HTTP `Host` header, URL paths and MQTT topics.
+- The server certificate must chain to the vendor's private device root CA that the integration already bundles for
+  MQTT (chain only, no host name check, no fallback to public CAs). The robot only accepts a server that presents this
+  chain, and in practice that is the shared device certificate whose private key ships in the vendor apps. So this
+  check only proves that the server has that publicly known key, not that it is *your* server.
+- **Use dummy credentials** (e.g. user `local`, password `local`) when you set up an entry against your own server, never
+  your real vendor account: username, password hash and tokens are sent to whatever answers at the configured host.
+  Anyone who can intercept or spoof traffic to that host in your network could read them. Prefer an IP address on a
+  trusted network segment, run the server yourself and never expose it to the internet.
+- Changing the server in the options discards the stored refresh token, so a token of one server is never sent to the
+  other one; the next login uses the username and password of the entry.
+
+The server itself is not part of this repository.
+
+### Development
+
+```
+pip install -r requirements_test.txt
+pytest
+```
+
+Branches: `master` mirrors upstream, `mova` (default) carries the fork. Upstream releases are merged into `mova`
+(no rebase), then the manifest version is bumped to `v<upstream>-mova.1` and tagged; the release workflow builds
+`dreame_vacuum.zip`.
+
+License: MIT, see [LICENSE](LICENSE). Original work © Tasshack.
 
 <hr>
 

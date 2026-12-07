@@ -5,15 +5,15 @@
     "lovelace"
   ],
   "codeowners": [
-    "@tasshack"
+    "@815rx1"
   ],
   "config_flow": true,
   "dependencies": [
     "http"
   ],
-  "documentation": "https://dreame-vacuum.tasshack.com/configuration",
+  "documentation": "https://github.com/815rx1/dreame-vacuum#readme",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Tasshack/dreame-vacuum/issues",
+  "issue_tracker": "https://github.com/815rx1/dreame-vacuum/issues",
   "requirements": [
     "numpy",
     "pycryptodome",
@@ -21,5 +21,5 @@
     "mini-racer",
     "paho-mqtt"
   ],
-  "version": "v2.0.3"
+  "version": "v2.0.3-mova.1"
 }
