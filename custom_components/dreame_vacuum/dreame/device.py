@@ -113,6 +113,7 @@ from .types import (
     ATTR_ACTIVE_CRUISE_POINTS,
     RestartableTimer,
 )
+from .station_activity import station_activity
 from .const import (
     DEVICE_INFO,
     MAP_PARAMETER_NAME,
@@ -8335,6 +8336,11 @@ class DreameVacuumDeviceStatus:
     def self_wash_base_status_name(self) -> str:
         """Return self-wash base status as string for translation."""
         return SELF_WASH_BASE_STATUS_TO_NAME.get(self.self_wash_base_status, STATE_UNKNOWN)
+
+    @property
+    def station_activity_name(self) -> str:
+        """Return what the base station is currently doing as string for translation."""
+        return station_activity(self)
 
     @property
     def dust_collection(self) -> DreameVacuumDustCollection:

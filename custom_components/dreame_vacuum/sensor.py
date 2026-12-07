@@ -35,6 +35,7 @@ from .dreame import (
     DreameVacuumRelocationStatus,
     DreameVacuumStreamStatus,
 )
+from .dreame.station_activity import STATION_ACTIVITY_OPTIONS
 from .coordinator import DreameVacuumDataUpdateCoordinator
 from .entity import DreameVacuumEntity, DreameVacuumEntityDescription, remove_entities
 
@@ -132,6 +133,13 @@ SENSORS: tuple[DreameVacuumSensorEntityDescription, ...] = (
         icon="mdi:dishwasher",
     ),
     DreameVacuumSensorEntityDescription(
+        key="station_activity",
+        icon="mdi:home-import-outline",
+        device_class=SensorDeviceClass.ENUM,
+        options=STATION_ACTIVITY_OPTIONS,
+        exists_fn=lambda description, device: device.capability.self_wash_base or device.capability.auto_empty_base,
+    ),
+    DreameVacuumSensorEntityDescription(
         property_key=DreameVacuumProperty.LOW_WATER_WARNING,
         icon_fn=lambda value, device: (
             "mdi:water-alert" if device.status.low_water_warning.value > 1 else "mdi:water-check"
@@ -165,6 +173,8 @@ SENSORS: tuple[DreameVacuumSensorEntityDescription, ...] = (
         attrs_fn=lambda entity: {
             ATTR_VALUE: entity.device.status.error,
             "faults": entity.device.status.faults,
+            "raw_error": entity.device.get_property(DreameVacuumProperty.ERROR),
+            "raw_faults": entity.device.get_property(DreameVacuumProperty.FAULTS),
             "description": " ".join(
                 entity.coordinator.localize(
                     f"entity.sensor.error.state_attributes.description.state.{entity.device.status.error_name}",

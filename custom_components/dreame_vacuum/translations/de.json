@@ -1514,6 +1514,31 @@
           "climber_leaving_dock": "Climber verlässt die Station"
         }
       },
+      "station_activity": {
+        "name": "Stationsaktivität",
+        "state": {
+          "idle": "Inaktiv",
+          "returning_to_wash": "Zurückkehren zum Waschen",
+          "washing": "Waschen",
+          "clean_add_water": "Reinigen und Wasser hinzufügen",
+          "washing_paused": "Der Waschvorgang wurde unterbrochen",
+          "returning_to_drain": "Rückkehr zum Abfluss",
+          "draining": "Entleeren",
+          "returning_auto_empty": "Rückkehr zur automatischen Entleerung",
+          "emptying": "Leeren",
+          "drying": "Trocknen",
+          "dust_bag_drying": "Staubbeutel trocknen",
+          "station_cleaning": "Stationsreinigung",
+          "sanitizing": "Desinfizieren",
+          "dust_bag_drying_paused": "Staubbeutel‑Trocknung pausiert",
+          "changing_mop": "Mopp wird gewechselt",
+          "changing_mop_paused": "Moppwechsel pausiert",
+          "installing_mop": "Wischmopp wird installiert",
+          "uninstalling_mop": "Wischmopp wird entfernt",
+          "water_check": "Wasserkontrolle",
+          "station_reset": "Zurücksetzen der Station"
+        }
+      },
       "station_drainage_status": {
         "name": "Stationsentwässerungsstatus",
         "state": {

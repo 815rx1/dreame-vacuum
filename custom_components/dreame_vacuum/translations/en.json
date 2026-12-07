@@ -1514,6 +1514,31 @@
           "climber_leaving_dock": "Climber leaving dock"
         }
       },
+      "station_activity": {
+        "name": "Station activity",
+        "state": {
+          "idle": "Idle",
+          "returning_to_wash": "Returning to wash",
+          "washing": "Washing",
+          "clean_add_water": "Cleaning and adding water",
+          "washing_paused": "Washing paused",
+          "returning_to_drain": "Returning to drain",
+          "draining": "Draining",
+          "returning_auto_empty": "Returning to Auto-Empty",
+          "emptying": "Emptying",
+          "drying": "Drying",
+          "dust_bag_drying": "Dust bag drying",
+          "station_cleaning": "Station cleaning",
+          "sanitizing": "Sanitizing",
+          "dust_bag_drying_paused": "Dust bag drying paused",
+          "changing_mop": "Changing mop",
+          "changing_mop_paused": "Changing mop paused",
+          "installing_mop": "Installing mop",
+          "uninstalling_mop": "Uninstalling mop",
+          "water_check": "Water checking",
+          "station_reset": "Station reset"
+        }
+      },
       "station_drainage_status": {
         "name": "Station Drainage Status",
         "state": {
