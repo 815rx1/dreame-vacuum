@@ -35,6 +35,7 @@ EXCLUDED_KEYS = [
     "STREAM_STATUS",
     "ap",
     "auth_key",
+    "cloud_host",
     "did",
     "dvc_key",
     "host",

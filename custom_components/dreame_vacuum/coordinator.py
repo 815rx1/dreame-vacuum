@@ -44,6 +44,7 @@ from .const import (
     CONF_HIDDEN_MAP_OBJECTS,
     CONF_VERSION,
     CONF_DVC_KEY,
+    CONF_CLOUD_HOST,
     MAP_OBJECTS,
     NOTIFICATION_ID_DUST_COLLECTION,
     NOTIFICATION_ID_CLEANING_PAUSED,
@@ -173,6 +174,7 @@ class DreameVacuumDataUpdateCoordinator(DataUpdateCoordinator[DreameVacuumDevice
             entry.data.get(CONF_ACCOUNT_TYPE, "mi"),
             entry.data.get(CONF_DID),
             self._auth_key,
+            entry.options.get(CONF_CLOUD_HOST),
         )
 
         self._device.listen(self._dust_collection_changed, DreameVacuumProperty.DUST_COLLECTION)

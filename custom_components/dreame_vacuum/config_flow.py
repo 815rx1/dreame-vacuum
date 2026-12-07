@@ -27,6 +27,7 @@ from homeassistant.config_entries import (
 
 from . import frontend
 from .dreame import DreameVacuumProtocol, MAP_COLOR_SCHEME_LIST, MAP_ICON_SET_LIST, DEVICE_INFO, VERSION
+from .dreame.cloud_server import normalize_cloud_host
 from .const import (
     DOMAIN,
     CONF_NOTIFY,
@@ -44,6 +45,7 @@ from .const import (
     CONF_SQUARE,
     CONF_VERSION,
     CONF_DVC_KEY,
+    CONF_CLOUD_HOST,
     MAP_OBJECTS,
     NOTIFICATION,
 )
@@ -73,6 +75,9 @@ ACCOUNT_TYPES = [
     ACCOUNT_TYPE_LOCAL,
 ]
 
+# Account types that talk to the Dreame Home style cloud and can use a self-hosted cloud server
+CLOUD_SERVER_ACCOUNT_TYPES = (ACCOUNT_TYPE_DREAME, ACCOUNT_TYPE_MOVA, ACCOUNT_TYPE_TROUVER)
+
 
 class DreameVacuumOptionsFlowHandler(OptionsFlow):
     """Handle Dreame Vacuum options."""
@@ -85,7 +90,19 @@ class DreameVacuumOptionsFlowHandler(OptionsFlow):
         """Manage Dreame Vacuum options."""
         errors = {}
         dvc = frontend is not None or bool(self._config_entry.options.get(CONF_DVC_KEY))
+        cloud_server = (
+            bool(self._config_entry.data.get(CONF_USERNAME))
+            and self._config_entry.data.get(CONF_ACCOUNT_TYPE) in CLOUD_SERVER_ACCOUNT_TYPES
+        )
+        cloud_host = self._config_entry.options.get(CONF_CLOUD_HOST)
+        submitted = dict(user_input) if user_input is not None else None
         if user_input is not None:
+            if cloud_server:
+                cloud_host = user_input.pop(CONF_CLOUD_HOST, None)
+                try:
+                    cloud_host = normalize_cloud_host(cloud_host)
+                except ValueError:
+                    errors[CONF_CLOUD_HOST] = "invalid_cloud_host"
             if dvc:
                 key = (user_input.get(CONF_DVC_KEY) or "").strip().lower()
                 user_input[CONF_DVC_KEY] = key
@@ -100,7 +117,21 @@ class DreameVacuumOptionsFlowHandler(OptionsFlow):
                 user_input[CONF_ICON_SET] = ICON_SET_KEYS[user_input[CONF_ICON_SET]]
 
             if not errors:
-                return self.async_create_entry(title="", data={**self._config_entry.options, **user_input})
+                options = {**self._config_entry.options, **user_input}
+                if cloud_server:
+                    if cloud_host:
+                        options[CONF_CLOUD_HOST] = cloud_host
+                    else:
+                        options.pop(CONF_CLOUD_HOST, None)
+                    if cloud_host != self._config_entry.options.get(CONF_CLOUD_HOST):
+                        # A refresh token issued by one server must not be sent to the other one.
+                        # Update data and options together so the entry is reloaded only once.
+                        self.hass.config_entries.async_update_entry(
+                            self._config_entry,
+                            data={**self._config_entry.data, CONF_AUTH_KEY: None},
+                            options=options,
+                        )
+                return self.async_create_entry(title="", data=options)
 
         notify = self._config_entry.options[CONF_NOTIFY]
         if isinstance(notify, bool):
@@ -163,6 +194,17 @@ class DreameVacuumOptionsFlowHandler(OptionsFlow):
                     }
                 )
 
+        if cloud_server:
+            data_schema = data_schema.extend(
+                {
+                    vol.Optional(CONF_CLOUD_HOST, description={"suggested_value": cloud_host or ""}): str,
+                }
+            )
+
+        if errors and submitted:
+            # Keep what the user entered when the form is shown again
+            data_schema = self.add_suggested_values_to_schema(data_schema, submitted)
+
         return self.async_show_form(
             step_id="init",
             data_schema=data_schema,
@@ -197,6 +239,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
         self.devices: dict[str, Any] = None
         self.unsupported_devices: dict[str, Any] = None
         self.reauth: bool = False
+        self.cloud_host: str | None = None
 
     @staticmethod
     @callback
@@ -250,6 +293,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
         self.device_id = user_input.get(CONF_DID)
         self.mac = user_input.get(CONF_MAC)
         self.prefer_cloud = True  # Only for reauth
+        self.cloud_host = self._get_reauth_entry().options.get(CONF_CLOUD_HOST)
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> FlowResult:
@@ -519,8 +563,20 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
             username = user_input.get(CONF_USERNAME)
             password = user_input.get(CONF_PASSWORD)
             country = user_input.get(CONF_COUNTRY, self.country)
+            if not self.reauth:
+                # Keep the entered values if the form has to be shown again
+                self.username = username or self.username
+                self.password = password or self.password
+                self.country = country or self.country
+                try:
+                    self.cloud_host = normalize_cloud_host(user_input.get(CONF_CLOUD_HOST))
+                except ValueError:
+                    self.cloud_host = user_input.get(CONF_CLOUD_HOST)
+                    errors[CONF_CLOUD_HOST] = "invalid_cloud_host"
 
-            if username and password and country:
+            if errors:
+                pass
+            elif username and password and country:
                 self.username = username
                 self.password = password
                 self.country = country
@@ -535,6 +591,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
                     country=self.country,
                     prefer_cloud=self.prefer_cloud,
                     account_type=self.account_type,
+                    cloud_host=self.cloud_host,
                 )
                 await self.hass.async_add_executor_job(self.protocol.cloud.login)
 
@@ -646,6 +703,8 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
                 CONF_LOW_RESOLUTION: user_input.get(CONF_LOW_RESOLUTION),
                 CONF_PREFER_CLOUD: self.prefer_cloud,
             }
+            if self.cloud_host and self.account_type in CLOUD_SERVER_ACCOUNT_TYPES:
+                self.options[CONF_CLOUD_HOST] = self.cloud_host
 
             if frontend is None:
                 return await self.async_step_dvc({})
@@ -821,5 +880,6 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_COUNTRY, default=self.country): SelectSelector(
                     SelectSelectorConfig(options=country_list, translation_key="country")
                 ),
+                vol.Optional(CONF_CLOUD_HOST, description={"suggested_value": self.cloud_host or ""}): str,
             }
         )

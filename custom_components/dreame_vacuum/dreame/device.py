@@ -337,6 +337,7 @@ class DreameVacuumDevice:
         account_type: str = "mi",
         device_id: str = None,
         auth_key: str = None,
+        cloud_host: str = None,
     ) -> None:
         # Used for easy filtering the device from cloud device list and generating unique ids
         self.info = None
@@ -517,6 +518,7 @@ class DreameVacuumDevice:
             account_type,
             device_id,
             auth_key,
+            cloud_host,
         )
         if self._protocol.cloud:
             self._map_manager = DreameMapVacuumMapManager(self._protocol)
