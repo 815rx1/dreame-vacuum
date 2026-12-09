@@ -667,9 +667,19 @@ SEGMENT_SELECTS: tuple[DreameVacuumSelectEntityDescription, ...] = (
             and not device.status.fast_mapping
             and not device.status.started
             and not device.status.cruising
+            and segment.cleaning_route is not None
             and (
-                segment.cleaning_mode is DreameVacuumCleaningMode.MOPPING.value
-                and not device.capability.cleaning_route_v2
+                # all robots: pure mopping (as upstream); cleaning_route_v2 robots additionally in the
+                # combined mopping modes (room route is kept there too, upstream #1973)
+                segment.cleaning_mode == DreameVacuumCleaningMode.MOPPING.value
+                or (
+                    device.capability.cleaning_route_v2
+                    and segment.cleaning_mode
+                    in (
+                        DreameVacuumCleaningMode.SWEEPING_AND_MOPPING.value,
+                        DreameVacuumCleaningMode.MOPPING_AFTER_SWEEPING.value,
+                    )
+                )
             )
             and not device.status.cleangenius_cleaning
         ),

@@ -27,7 +27,7 @@ a robot against a **self-hosted replacement of the vendor cloud** in the local n
 | | |
 |---|---|
 | Base | upstream `v2.0.3` |
-| Fork version | `v2.0.3-mova.1` (scheme `v<upstream>-mova.<n>`) |
+| Fork version | `v2.0.3-mova.2` (scheme `v<upstream>-mova.<n>`) |
 | Tested with | MOVA Z60 Ultra Roller Complete (`mova.vacuum.r9540h`) |
 | Changes | [CHANGELOG_FORK.md](CHANGELOG_FORK.md) |
 
@@ -38,6 +38,8 @@ a robot against a **self-hosted replacement of the vendor cloud** in the local n
 - **Station activity sensor**: what the base station is doing right now (washing, adding water, draining, emptying,
   drying, ...). The vacuum entity keeps reporting `cleaning` during a mid-task mop wash, as upstream does.
 - **Raw error codes** as attributes of the error sensor (`raw_error`, `raw_faults`).
+- **Room cleaning route** per room also on robots with the newer route handling (e.g. MOVA Z60 Ultra Roller),
+  including rooms that are swept and mopped; upstream leaves this select unavailable there.
 
 ### Installation
 
@@ -83,8 +85,8 @@ pytest
 ```
 
 Branches: `master` mirrors upstream, `mova` (default) carries the fork. Upstream releases are merged into `mova`
-(no rebase), then the manifest version is bumped to `v<upstream>-mova.1` and tagged; the release workflow builds
-`dreame_vacuum.zip`.
+(no rebase), then the manifest version is bumped to `v<upstream>-mova.1` and tagged; fork-only changes raise the
+counter (`-mova.2`, ...). The release workflow builds `dreame_vacuum.zip` from the tag.
 
 License: MIT, see [LICENSE](LICENSE). Original work © Tasshack.
 

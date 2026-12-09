@@ -3,6 +3,23 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.3-mova.2
+
+Based on upstream v2.0.3.
+
+### Fixed
+- **Room cleaning route** (`select.<name>_room_<id>_cleaning_route`) was always unavailable on robots with the newer
+  route handling (`cleaning_route_v2`, e.g. MOVA Z60 Ultra Roller). These robots keep a route per room also when the
+  room is swept and mopped, so on them the select is now available for rooms in *mopping*, *sweeping and mopping* and
+  *mopping after sweeping* mode. Older robots keep the upstream rule (*mopping* rooms only). Rooms in *sweeping* mode
+  or with an unknown mode stay unavailable, and a running task still locks the select as before. On all robots the
+  select is now also unavailable for rooms without a route value (upstream showed a fallback value there that could
+  not be changed). The route is written with the existing per-room setter, the same path as the other room settings.
+  The same problem is reported upstream (Tasshack/dreame-vacuum, issue 1973).
+
+### Added
+- Tests for the availability of the room cleaning route select.
+
 ## v2.0.3-mova.1
 
 Based on upstream v2.0.3.
