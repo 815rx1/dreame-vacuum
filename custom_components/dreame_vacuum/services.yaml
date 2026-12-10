@@ -486,3 +486,23 @@ vacuum_set_obstacle_ignore:
       selector:
         boolean:
 
+vacuum_set_volume:
+  target:
+    entity:
+      integration: dreame_vacuum
+      domain: vacuum
+  fields:
+    volume:
+      example: 20
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: slider
+    play_sound:
+      example: "false"
+      required: false
+      default: false
+      selector:
+        boolean:

@@ -27,7 +27,7 @@ a robot against a **self-hosted replacement of the vendor cloud** in the local n
 | | |
 |---|---|
 | Base | upstream `v2.0.3` |
-| Fork version | `v2.0.3-mova.2` (scheme `v<upstream>-mova.<n>`) |
+| Fork version | `v2.0.3-mova.3` (scheme `v<upstream>-mova.<n>`) |
 | Tested with | MOVA Z60 Ultra Roller Complete (`mova.vacuum.r9540h`) |
 | Changes | [CHANGELOG_FORK.md](CHANGELOG_FORK.md) |
 
@@ -40,6 +40,8 @@ a robot against a **self-hosted replacement of the vendor cloud** in the local n
 - **Raw error codes** as attributes of the error sensor (`raw_error`, `raw_faults`).
 - **Room cleaning route** per room also on robots with the newer route handling (e.g. MOVA Z60 Ultra Roller),
   including rooms that are swept and mopped; upstream leaves this select unavailable there.
+- **Silent volume service** `dreame_vacuum.vacuum_set_volume`: sets the voice volume without the sample sound the
+  robot plays after a change of the volume slider (for automations such as a night mute).
 
 ### Installation
 

@@ -3043,6 +3043,20 @@
           "description": "Obstacle is ignored or not."
         }
       }
+    },
+    "vacuum_set_volume": {
+      "name": "Set Volume",
+      "description": "Set the voice volume of the robot. Unlike the volume number entity, the robot does not play its sample sound afterwards unless play_sound is set (for automations, e.g. a night mute).",
+      "fields": {
+        "volume": {
+          "name": "Volume",
+          "description": "Voice volume (0-100)."
+        },
+        "play_sound": {
+          "name": "Play Sample Sound",
+          "description": "Play the sample sound after the change, as the volume slider does."
+        }
+      }
     }
   },
   "exceptions": {

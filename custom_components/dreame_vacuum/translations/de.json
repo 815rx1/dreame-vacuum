@@ -3043,6 +3043,20 @@
           "description": "Ob das Hindernis ignoriert wird oder nicht."
         }
       }
+    },
+    "vacuum_set_volume": {
+      "name": "Lautstärke setzen",
+      "description": "Setzt die Sprachlautstärke des Roboters. Anders als bei der Lautstärke-Zahl spielt der Roboter danach keine Probeansage ab, außer play_sound ist gesetzt (für Automationen, z. B. nachts stumm).",
+      "fields": {
+        "volume": {
+          "name": "Lautstärke",
+          "description": "Sprachlautstärke (0-100)."
+        },
+        "play_sound": {
+          "name": "Probeansage abspielen",
+          "description": "Nach der Änderung die Probeansage abspielen, wie beim Lautstärkeregler."
+        }
+      }
     }
   },
   "exceptions": {

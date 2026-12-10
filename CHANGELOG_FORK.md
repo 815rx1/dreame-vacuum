@@ -3,6 +3,23 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.3-mova.3
+
+Based on upstream v2.0.3.
+
+### Added
+- **Service `dreame_vacuum.vacuum_set_volume`** (target: the vacuum entity; fields `volume` 0-100 and optional
+  `play_sound`, default `false`). It sets the voice volume **without** the sample sound that the robot plays after a
+  change through the volume number entity (`number.<name>_volume`), so automations can change the volume silently,
+  e.g. mute the robot at night and restore the volume in the morning. The number entity keeps playing the sample
+  sound as before, like the volume slider in the app. If the robot does not accept the volume, the service call
+  fails with an error, so an automation trace shows it.
+- Tests for the volume setter and the service definition.
+
+### Changed
+- `set_volume()` of the device has a keyword-only `play_sound` argument (default `true`). Existing calls with one
+  argument behave as before; a second positional argument is still rejected.
+
 ## v2.0.3-mova.2
 
 Based on upstream v2.0.3.

@@ -4066,10 +4066,10 @@ class DreameVacuumDevice:
             _LOGGER.info("Send command response: %s", response)
         self.schedule_update(2, True)
 
-    def set_volume(self, volume: int) -> bool:
-        """Set volume."""
+    def set_volume(self, volume: int, *, play_sound: bool = True) -> bool:
+        """Set volume. The robot plays its sample sound afterwards unless play_sound is False."""
         result = self.set_property(DreameVacuumProperty.VOLUME, volume)
-        if result:
+        if result and play_sound:
             self.call_action(DreameVacuumAction.PLAY_SOUND)
         return result
 

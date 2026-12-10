@@ -35,6 +35,7 @@ from .dreame import (
     DreameVacuumState,
     DreameVacuumSuctionLevel,
     DreameVacuumAction,
+    DreameVacuumProperty,
     InvalidActionException,
     UnavailableException,
 )
@@ -861,6 +862,15 @@ async def async_setup_entry(
     )
 
     platform.async_register_entity_service(
+        "vacuum_set_volume",
+        {
+            vol.Required("volume"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+            vol.Optional("play_sound", default=False): cv.boolean,
+        },
+        DreameVacuum.async_set_volume.__name__,
+    )
+
+    platform.async_register_entity_service(
         "vacuum_set_router_position",
         {
             vol.Required("x"): vol.All(vol.Coerce(int)),
@@ -1616,6 +1626,18 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
                 y,
                 obstacle_ignored,
             )
+
+    async def async_set_volume(self, volume, play_sound=False) -> None:
+        """Set the voice volume, without the sample sound unless play_sound is set"""
+        await self._try_command(
+            "Unable to call set_volume: %s",
+            self.device.set_volume,
+            volume,
+            play_sound=play_sound,
+        )
+        # the device only logs a rejected write and restores the cached value; report it to the caller
+        if self.device.get_property(DreameVacuumProperty.VOLUME) != volume:
+            self._raise_error(InvalidActionException(key="property_not_updated", parameter="volume", value=volume))
 
     async def async_set_router_position(self, x, y) -> None:
         """Set router position on current map"""
