@@ -41,13 +41,13 @@ def _segment(mode, route=1):
 @pytest.mark.parametrize(
     ("v2", "mode", "route", "expected"),
     [
-        # robots with cleaning_route_v2: route per room in every mode that mops
+        # robots with cleaning_route_v2: route per room in every cleaning mode (upstream v2.0.4, as the vendor app)
         (True, MOPPING, 1, True),
         (True, SWEEPING_AND_MOPPING, 1, True),
         (True, MOPPING_AFTER_SWEEPING, 3, True),
-        (True, SWEEPING, 1, False),
-        (True, UNKNOWN, 1, False),
-        (True, None, 1, False),
+        (True, SWEEPING, 1, True),
+        (True, UNKNOWN, 1, True),
+        (True, None, 1, True),
         (True, SWEEPING_AND_MOPPING, None, False),
         # older robots: mopping rooms only (upstream rule), and only with a route value
         (False, MOPPING, 1, True),

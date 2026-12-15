@@ -3,6 +3,21 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.4-mova.1
+
+Based on upstream v2.0.4. All fork features are kept (cloud host option, station activity sensor,
+`vacuum_set_volume`).
+
+### Changed
+- **Room cleaning route**: upstream v2.0.4 now ships its own fix for robots with `cleaning_route_v2` (upstream
+  issue 1973) and offers the route select for these robots in every cleaning mode, as the vendor app does. The fork
+  takes the upstream rule and drops its own v2.0.3-mova.2 variant. The fork keeps one guard: the select stays
+  unavailable while the room reports no route value.
+
+### Fixed
+- Room cleaning route on robots without `cleaning_route_v2`: the cleaning mode is now compared by value (`==`)
+  instead of identity (`is`), so a room whose mode is stored as an enum member is recognized as mopping.
+
 ## v2.0.3-mova.3
 
 Based on upstream v2.0.3.

@@ -227,6 +227,7 @@ async def async_setup_entry(
             vol.Optional("repeats"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("suction_level"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("water_volume"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
+            vol.Optional("water_stain_cleaning"): cv.boolean,
         },
         DreameVacuum.async_clean_zone.__name__,
     )
@@ -238,6 +239,7 @@ async def async_setup_entry(
             vol.Optional("repeats"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("suction_level"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("water_volume"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
+            vol.Optional("water_stain_cleaning"): cv.boolean,
         },
         DreameVacuum.async_clean_segment.__name__,
     )
@@ -264,6 +266,7 @@ async def async_setup_entry(
             vol.Optional("repeats"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("suction_level"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
             vol.Optional("water_volume"): vol.Any(vol.Coerce(int), [vol.Coerce(int)]),
+            vol.Optional("water_stain_cleaning"): cv.boolean,
         },
         DreameVacuum.async_clean_spot.__name__,
     )
@@ -985,7 +988,7 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
     def _check_segments_changed(self) -> None:
         """Check if segments have changed and create repair issue."""
         last_seen = self.last_seen_segments
-        if last_seen is None:
+        if last_seen is None or self.device.status.map_list is None:
             return
 
         current_ids = {seg.id for seg in self._get_segments()}
@@ -1120,7 +1123,9 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
         """Set the vacuum cleaner to return to the dock."""
         await self._try_command("Unable to call return_to_base: %s", self.device.return_to_base)
 
-    async def async_clean_zone(self, zone, repeats=1, suction_level="", water_volume="") -> None:
+    async def async_clean_zone(
+        self, zone, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
+    ) -> None:
         await self._try_command(
             "Unable to call clean_zone: %s",
             self.device.clean_zone,
@@ -1128,9 +1133,12 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
             repeats,
             suction_level,
             water_volume,
+            water_stain_cleaning,
         )
 
-    async def async_clean_segment(self, segments, repeats=1, suction_level="", water_volume="") -> None:
+    async def async_clean_segment(
+        self, segments, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
+    ) -> None:
         """Clean selected segments."""
         await self._try_command(
             "Unable to call clean_segment: %s",
@@ -1139,9 +1147,12 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
             repeats,
             suction_level,
             water_volume,
+            water_stain_cleaning=water_stain_cleaning,
         )
 
-    async def async_clean_spot(self, points, repeats=1, suction_level="", water_volume="") -> None:
+    async def async_clean_spot(
+        self, points, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
+    ) -> None:
         """Clean 1.5 square meters area of selected points."""
         await self._try_command(
             "Unable to call clean_spot: %s",
@@ -1150,6 +1161,7 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
             repeats,
             suction_level,
             water_volume,
+            water_stain_cleaning,
         )
 
     def _get_segments(self) -> list[Segment]:
