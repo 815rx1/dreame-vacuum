@@ -15,8 +15,8 @@ def _status(state=S.CHARGING, base=W.IDLE, **flags):
         "returning_to_wash": False,
         "auto_emptying": False,
         "returning_to_empty": False,
-        "dust_bag_drying": False,
-        "dust_bag_drying_paused": False,
+        "drying_dust_bag": False,
+        "drying_dust_bag_paused": False,
     }
     values.update(flags)
     return SimpleNamespace(state=state, self_wash_base_status=base, **values)
@@ -46,12 +46,12 @@ def _status(state=S.CHARGING, base=W.IDLE, **flags):
         (_status(S.DRYING, W.DRYING), "drying"),
         (_status(S.CHARGING_COMPLETED, W.DRYING), "drying"),
         (_status(S.DUST_BAG_DRYING), "dust_bag_drying"),
-        (_status(S.CHARGING, dust_bag_drying=True), "dust_bag_drying"),
+        (_status(S.CHARGING, drying_dust_bag=True), "dust_bag_drying"),
         (_status(S.STATION_CLEANING), "station_cleaning"),
         (_status(S.SANITIZING), "sanitizing"),
         (_status(S.SANITIZING_WITH_DRY), "sanitizing"),
         (_status(S.DUST_BAG_DRYING_PAUSED), "dust_bag_drying_paused"),
-        (_status(S.CHARGING, dust_bag_drying=True, dust_bag_drying_paused=True), "dust_bag_drying_paused"),
+        (_status(S.CHARGING, drying_dust_bag=True, drying_dust_bag_paused=True), "dust_bag_drying_paused"),
         (_status(S.CHANGING_MOP), "changing_mop"),
         (_status(S.CHANGING_MOP_PAUSED), "changing_mop_paused"),
         (_status(S.INSTALLING_MOP), "installing_mop"),
@@ -90,3 +90,18 @@ def test_all_options_are_translated(path):
     data = json.loads((base / path).read_text(encoding="utf-8"))
     states = data["entity"]["sensor"]["station_activity"]["state"]
     assert set(states) == set(STATION_ACTIVITY_OPTIONS)
+
+
+def test_status_attributes_exist_on_device_status():
+    """The mocks above cannot catch renamed status properties (upstream v2.0.4 renamed dust_bag_drying ->
+    drying_dust_bag), so check every ``status.<name>`` read by station_activity() against the real class."""
+    import inspect
+    import re
+
+    from custom_components.dreame_vacuum.dreame import station_activity as module
+    from custom_components.dreame_vacuum.dreame.device import DreameVacuumDeviceStatus
+
+    names = set(re.findall(r"status\.([a-z_]+)", inspect.getsource(module.station_activity)))
+    assert names
+    missing = sorted(n for n in names if not hasattr(DreameVacuumDeviceStatus, n))
+    assert not missing, f"unknown status attributes: {missing}"

@@ -3,6 +3,16 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.4-mova.2
+
+Based on upstream v2.0.4.
+
+### Fixed
+- **Station activity sensor** became unavailable on v2.0.4-mova.1 whenever no earlier phase matched (e.g. an idle
+  base station): upstream v2.0.4 renamed the status properties `dust_bag_drying` / `dust_bag_drying_paused` to
+  `drying_dust_bag` / `drying_dust_bag_paused`. The sensor now uses the new names, and a test checks that every status
+  property it reads exists on the real status class.
+
 ## v2.0.4-mova.1
 
 Based on upstream v2.0.4. All fork features are kept (cloud host option, station activity sensor,

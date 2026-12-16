@@ -91,9 +91,9 @@ def station_activity(status: DreameVacuumDeviceStatus) -> str:
         return STATE_RETURNING_AUTO_EMPTY
     if state is S.DRYING or base is W.DRYING:
         return STATE_DRYING
-    if state is S.DUST_BAG_DRYING_PAUSED or status.dust_bag_drying_paused:
+    if state is S.DUST_BAG_DRYING_PAUSED or status.drying_dust_bag_paused:
         return STATE_DUST_BAG_DRYING_PAUSED
-    if state is S.DUST_BAG_DRYING or status.dust_bag_drying:
+    if state is S.DUST_BAG_DRYING or status.drying_dust_bag:
         return STATE_DUST_BAG_DRYING
     if state is S.STATION_CLEANING:
         return STATE_STATION_CLEANING
