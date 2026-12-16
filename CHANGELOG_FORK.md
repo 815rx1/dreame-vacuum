@@ -3,6 +3,16 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.4-mova.3
+
+Based on upstream v2.0.4.
+
+### Fixed
+- **Room, zone and spot cleaning failed** on v2.0.4 with "unexpected keyword argument 'water_stain_cleaning'"
+  (upstream issue 2010): upstream v2.0.4 forwards the new `water_stain_cleaning` option to device methods that do not
+  accept it yet. The fork accepts the option in the services but does not forward it until upstream ships the matching
+  device code. A test binds the forwarded arguments to the real device method signatures.
+
 ## v2.0.4-mova.2
 
 Based on upstream v2.0.4.
