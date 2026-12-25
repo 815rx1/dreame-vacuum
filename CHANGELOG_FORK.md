@@ -3,6 +3,16 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
+## v2.0.5-mova.1 (prepared, not released)
+
+Based on upstream v2.0.5. All fork features are kept.
+
+### Changed
+- **Custom cloud server and HTTPDNS**: upstream v2.0.5 resolves the MQTT host through an HTTPDNS service and connects
+  to the returned address, which would bypass the custom cloud server. With the cloud host option set, the fork skips
+  the HTTPDNS lookup entirely and connects to the custom server as before. Without the option the behaviour is exactly
+  upstream v2.0.5 (accounts on the vendor cloud keep using HTTPDNS). Tests: `tests/test_httpdns_cloud_host.py`.
+
 ## v2.0.4-mova.3
 
 Based on upstream v2.0.4.
