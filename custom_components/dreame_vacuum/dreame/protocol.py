@@ -773,11 +773,11 @@ class DreameVacuumDreameHomeCloudProtocol:
 
         Without a custom cloud server the arguments are exactly the upstream ones (address = HTTPDNS result, v2.0.5).
         """
-        address, redirected = cloud_server_route(
+        target, redirected = cloud_server_route(
             host, self._cloud_host, self._strings[0] if self._strings else None
         )
         if redirected:
-            return self.DreameTLSSocket(address, port, host, timeout, self._strings, private_ca=True, strict=True)
+            return self.DreameTLSSocket(target, port, host, timeout, self._strings, private_ca=True, strict=True)
         return self.DreameTLSSocket(address or host, port, host, timeout, self._strings, private_ca=private_ca)
 
     def _http(self, method, url, headers, body, timeout):
