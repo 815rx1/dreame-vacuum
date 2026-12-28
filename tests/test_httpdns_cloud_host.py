@@ -95,3 +95,37 @@ def test_connect_uses_httpdns_without_cloud_host(monkeypatch):
     http_calls, mqtt_calls = _connect(_cloud(), monkeypatch)
     assert len(http_calls) == 1                               # upstream behaviour kept (e.g. the L10s entry)
     assert mqtt_calls == [(MQTT_HOST, 19974, None)]           # HTTPDNS failed (500) -> system DNS fallback
+
+
+class _Answer:
+    status_code = 200
+
+    def json(self):
+        return {_strings()[102]: [{"type": 1, "data": HTTPDNS_IP}]}
+
+
+def test_connect_resolved_address_without_cloud_host(monkeypatch):
+    """HTTPDNS answers -> the MQTT client gets the resolved address (upstream v2.0.5 behaviour)."""
+    cloud = _cloud()
+    monkeypatch.setattr(protocol.requests, "get", lambda *a, **k: _Answer())
+    mqtt_calls = []
+    monkeypatch.setattr(Cloud.DreameClient, "connect", lambda self, host, port=1883, keepalive=60, *a, **k:
+                        mqtt_calls.append((host, port, getattr(self, "_resolved_ip", "unset"))))
+    monkeypatch.setattr(Cloud.DreameClient, "loop_start", lambda self: None)
+    monkeypatch.setattr(cloud, "_set_client_key", lambda: True)
+    monkeypatch.setattr(cloud, "_client_task", lambda: None)
+    cloud._logged_in = True
+    cloud._did = "123456"
+    cloud._host = "20000.mt.eu.iot.mova-tech.com:19974"
+    monkeypatch.setattr(cloud, "get_device_info", lambda: {"did": "123456"})
+    cloud.connect(message_callback=lambda data: None)
+    assert mqtt_calls == [(MQTT_HOST, 19974, HTTPDNS_IP)]
+
+
+def test_connect_ignores_httpdns_answer_with_cloud_host(monkeypatch):
+    """Even a working HTTPDNS service is never asked when a custom cloud server is set."""
+    asked = []
+    monkeypatch.setattr(protocol.requests, "get", lambda *a, **k: asked.append(a) or _Answer())
+    http_calls, mqtt_calls = _connect(_cloud(CLOUD_HOST), monkeypatch)
+    assert asked == [] and http_calls == []
+    assert mqtt_calls == [(MQTT_HOST, 19974, None)]

@@ -1,7 +1,10 @@
-"""Room/zone/spot cleaning must call the device with arguments its methods accept (fork v2.0.4-mova.3).
+"""Room/zone/spot cleaning: device call arguments (fork v2.0.4-mova.3, guard since v2.0.5-mova.1).
 
 Upstream v2.0.4 (issue 2010) forwarded ``water_stain_cleaning`` to DreameVacuumDevice.clean_segment/clean_zone/
-clean_spot, which do not accept it, so every room cleaning failed with "unexpected keyword argument".
+clean_spot, which did not accept it, so every room cleaning failed with "unexpected keyword argument".
+Since upstream v2.0.5 the device methods accept it and send ``"waterstain": 1`` to the robot. The fork keeps its
+permanent decision: the option is accepted by the services but NEVER forwarded (no stain/beta cleaning features).
+This test fails if a future upstream merge brings the forwarding back.
 """
 
 import asyncio
@@ -45,3 +48,6 @@ def test_device_call_matches_signature(entity_method, device_method, target, wat
     # raises TypeError if the device method does not accept these arguments
     inspect.signature(getattr(DreameVacuumDevice, device_method)).bind(None, *args, **kwargs)
     assert args[:4] == (target, 2, 1, 2)
+    # fork decision: water_stain_cleaning is never forwarded, neither positional nor as keyword
+    assert args == (target, 2, 1, 2)
+    assert kwargs == {}

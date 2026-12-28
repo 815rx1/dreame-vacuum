@@ -192,6 +192,23 @@ def test_mqtt_call_site(call_site_recorder, cloud_host):
 
 
 @pytest.mark.parametrize("cloud_host", [None, "192.168.1.10"])
+def test_mqtt_call_site_with_httpdns_address(call_site_recorder, cloud_host):
+    """v2.0.5: the MQTT socket uses the HTTPDNS address without a custom server, never with one."""
+    cloud = _cloud("mova", cloud_host)
+    client = _mqtt_client(cloud)
+    mqtt_host = "app.mt.eu" + cloud._strings[0]
+    client._host = mqtt_host
+    client._port = 19974
+    client._resolved_ip = "198.51.100.7"  # TEST-NET-2
+    with pytest.raises(_Sentinel):
+        client._create_socket_connection()
+    expected_host = cloud_host or "198.51.100.7"
+    assert call_site_recorder == [
+        {"host": expected_host, "port": 19974, "sni": mqtt_host, "private_ca": True, "strict": bool(cloud_host)}
+    ]
+
+
+@pytest.mark.parametrize("cloud_host", [None, "192.168.1.10"])
 def test_https_call_site(call_site_recorder, cloud_host):
     """The real HTTPS client (API, login, file downloads) goes through the routing."""
     cloud = _cloud("mova", cloud_host)

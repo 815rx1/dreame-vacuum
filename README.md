@@ -26,8 +26,8 @@ a robot against a **self-hosted replacement of the vendor cloud** in the local n
 
 | | |
 |---|---|
-| Base | upstream `v2.0.3` |
-| Fork version | `v2.0.3-mova.3` (scheme `v<upstream>-mova.<n>`) |
+| Base | upstream `v2.0.5` |
+| Fork version | `v2.0.5-mova.1` (scheme `v<upstream>-mova.<n>`) |
 | Tested with | MOVA Z60 Ultra Roller Complete (`mova.vacuum.r9540h`) |
 | Changes | [CHANGELOG_FORK.md](CHANGELOG_FORK.md) |
 

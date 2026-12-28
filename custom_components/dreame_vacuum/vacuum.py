@@ -1126,8 +1126,8 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
     async def async_clean_zone(
         self, zone, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
     ) -> None:
-        # Fork v2.0.4-mova.3: upstream v2.0.4 (issue 2010) passes water_stain_cleaning to device methods that
-        # do not accept it yet, so every room/zone/spot cleaning failed. Accept the option, do not forward it.
+        # Fork decision (permanent): water_stain_cleaning is accepted for service compatibility but never
+        # forwarded - no stain/beta cleaning features on fork installs (guarded by tests/test_clean_area_args.py).
         await self._try_command(
             "Unable to call clean_zone: %s",
             self.device.clean_zone,
@@ -1141,8 +1141,8 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
         self, segments, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
     ) -> None:
         """Clean selected segments."""
-        # Fork v2.0.4-mova.3: upstream v2.0.4 (issue 2010) passes water_stain_cleaning to device methods that
-        # do not accept it yet, so every room/zone/spot cleaning failed. Accept the option, do not forward it.
+        # Fork decision (permanent): water_stain_cleaning is accepted for service compatibility but never
+        # forwarded - no stain/beta cleaning features on fork installs (guarded by tests/test_clean_area_args.py).
         await self._try_command(
             "Unable to call clean_segment: %s",
             self.device.clean_segment,
@@ -1156,8 +1156,8 @@ class DreameVacuum(DreameVacuumEntity, StateVacuumEntity):
         self, points, repeats=1, suction_level="", water_volume="", water_stain_cleaning=False
     ) -> None:
         """Clean 1.5 square meters area of selected points."""
-        # Fork v2.0.4-mova.3: upstream v2.0.4 (issue 2010) passes water_stain_cleaning to device methods that
-        # do not accept it yet, so every room/zone/spot cleaning failed. Accept the option, do not forward it.
+        # Fork decision (permanent): water_stain_cleaning is accepted for service compatibility but never
+        # forwarded - no stain/beta cleaning features on fork installs (guarded by tests/test_clean_area_args.py).
         await self._try_command(
             "Unable to call clean_spot: %s",
             self.device.clean_spot,

@@ -3,7 +3,7 @@
 This file lists only the changes of this fork. Upstream changes are listed in the
 [upstream releases](https://github.com/Tasshack/dreame-vacuum/releases).
 
-## v2.0.5-mova.1 (prepared, not released)
+## v2.0.5-mova.1
 
 Based on upstream v2.0.5. All fork features are kept.
 
@@ -11,7 +11,21 @@ Based on upstream v2.0.5. All fork features are kept.
 - **Custom cloud server and HTTPDNS**: upstream v2.0.5 resolves the MQTT host through an HTTPDNS service and connects
   to the returned address, which would bypass the custom cloud server. With the cloud host option set, the fork skips
   the HTTPDNS lookup entirely and connects to the custom server as before. Without the option the behaviour is exactly
-  upstream v2.0.5 (accounts on the vendor cloud keep using HTTPDNS). Tests: `tests/test_httpdns_cloud_host.py`.
+  upstream v2.0.5 (accounts on the vendor cloud keep using HTTPDNS and connect to the resolved address).
+  Tests: `tests/test_httpdns_cloud_host.py`, `tests/test_protocol_cloud_server.py`.
+- **Water stain cleaning stays off**: upstream v2.0.5 now supports `water_stain_cleaning` in the device methods
+  (it adds `"waterstain": 1` to the cleaning command). The fork keeps accepting the option in the services but never
+  forwards it, as a permanent decision (no stain/beta cleaning features). `tests/test_clean_area_args.py` fails if a
+  future merge brings the forwarding back.
+
+### Note for self-hosted cloud servers
+- Upstream v2.0.5 subscribes to the device status with a wildcard (`/status/<did>/<uid>/<model>/#`) instead of the
+  fixed topic. A self-hosted server that pushes values to app clients must route them by topic matching (including
+  `#`), not by comparing the subscription strings.
+
+### Tests
+- `habluetooth` pinned to 9.0.0 in `requirements_test.txt` (habluetooth 10 removed `util.recover_adapter`, which the
+  pinned Home Assistant test plugin patches).
 
 ## v2.0.4-mova.3
 
