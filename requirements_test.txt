@@ -4,3 +4,4 @@ pycryptodome
 python-miio
 mini-racer
 paho-mqtt
+habluetooth==9.0.0
